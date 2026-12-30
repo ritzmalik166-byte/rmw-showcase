@@ -1,26 +1,155 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-haze: #ffffff;
+  --color-mist: #f3f2f7;
+  --color-plum: #1c1024;
+  --color-tangerine: #ff5a1f;
+  --color-lilac: #b9a5ff;
+  --color-muted: #63576d;
+  --color-paper: #f6f3ec;
+  --color-ink: #000000;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-heading);
+  --font-grotesk: var(--font-switzer);
+  --font-code: var(--font-azeret);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html {
+  scroll-padding-top: 5rem;
+  /* The page still scrolls; a thin progress line replaces the browser scrollbar. */
+  scrollbar-width: none;
+}
+
+/* Animated scenes fill the screen, so links should land exactly on their top edge. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-padding-top: 0;
   }
 }
 
+::-webkit-scrollbar {
+  display: none;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+::selection {
+  background: var(--color-tangerine);
+  color: var(--color-plum);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-tangerine);
+  outline-offset: 4px;
+}
+
+@utility gutter {
+  padding-inline: clamp(1.25rem, 4vw, 4rem);
+}
+
+@utility section-space {
+  padding-block: clamp(4.5rem, 9vw, 9rem);
+}
+
+@utility heading-xl {
+  font-family: var(--font-heading);
+  font-size: clamp(2.1rem, 4.2vw, 4.25rem);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+/* Landing page type styles, sized for the 1905px design and fluid below it. */
+@utility label {
+  font-family: var(--font-azeret);
+  font-size: 13px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+@utility caption {
+  font-family: var(--font-azeret);
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+@utility title-lg {
+  font-size: clamp(2.5rem, 4.2vw, 80px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+@utility copy {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+@utility copy-lg {
+  font-size: clamp(1.125rem, 1.16vw, 22px);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+/* A tall section holds a stage that stays put while the section scrolls by. */
+@utility stage {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: 100svh;
+  overflow: clip;
+}
+
+/* Paint behind the 3D model (z 5), while the stage content sits above it. */
+@utility backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  visibility: hidden;
+  perspective: 900px;
+  background: var(--color-plum);
+  color: var(--color-paper);
+  font-size: clamp(3rem, 11vw, 12rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+}
+
+.curtain span {
+  display: block;
+}
+
+/* Cover the page only when scripts can lift the cover again, and never for long. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .curtain-loading {
+    visibility: visible;
+    animation: curtain-timeout 0s 7s forwards;
+  }
+}
+
+@keyframes curtain-timeout {
+  to {
+    visibility: hidden;
+  }
 }
