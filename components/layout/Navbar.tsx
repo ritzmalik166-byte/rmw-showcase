@@ -10,7 +10,7 @@ export function Navbar() {
 
   return (
     <header
-      className="sticky top-0 z-50 bg-haze text-plum"
+      className="sticky top-0 z-50 bg-haze text-navy"
       onKeyDown={(event) => event.key === "Escape" && setOpen(false)}
     >
       <div className="gutter flex h-16 items-center justify-between">

@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import type { ArtVariant } from "../data/home";
 
-const P = "var(--color-plum)";
-const T = "var(--color-tangerine)";
-const L = "var(--color-lilac)";
+const P = "var(--color-navy)";
+const T = "var(--color-royal)";
+const L = "var(--color-ice)";
 const H = "#e4e0f0";
 
 /** Stand-in artwork. Swap for next/image once real project creatives arrive. */

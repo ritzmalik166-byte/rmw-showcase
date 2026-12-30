@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { Fragment, useRef } from "react";
 import { ProjectVideo } from "../../components/ProjectVideo";
-import { brand, showreel } from "../../data/landing";
+import { brand, headlineReel, showreel } from "../../data/landing";
 import { aperture } from "../../motion/masks";
 import { setMediaActive } from "../../motion/media";
 import { between, mix, smooth, useScene, type SceneSetup } from "../../motion/useScene";
@@ -19,7 +19,7 @@ const Letters = ({ text }: { text: string }) =>
       {i > 0 && " "}
       <span className="inline-block whitespace-nowrap">
         {[...word].map((letter, j) => (
-          <span key={j} data-push className="inline-block will-change-transform">{letter}</span>
+          <span key={j} data-push className="hover-char will-change-transform">{letter}</span>
         ))}
       </span>
     </Fragment>
@@ -115,10 +115,10 @@ export function OpeningScene() {
           />
           <h1 className="text-[clamp(2.25rem,5vw,96px)] leading-[1.014] tracking-[-0.03em] uppercase">
             <span className="sr-only">Branding agency from New Delhi, working globally.</span>
-            <span aria-hidden="true">
+            <span aria-hidden="true" data-hover>
               <span className="mb-[13px] flex items-center max-sm:flex-wrap">
                 <Letters text="Branding" />
-                <Image data-push src="/images/hero-inline.webp" alt="" width={120} height={67} unoptimized className="mr-[15px] ml-3 h-auto w-[1.714em]" />
+                <span data-push className="relative mr-[15px] ml-3 inline-block aspect-video w-[1.714em] overflow-hidden"><ProjectVideo video={headlineReel} /></span>
                 <Letters text="agency" />
               </span>
               <span className="block"><Letters text="From New Delhi," /></span>
@@ -138,9 +138,9 @@ export function OpeningScene() {
       <section ref={intro} data-scene="intro" className="relative h-[260svh]">
         <div className="stage flex items-center px-5 text-white md:px-[8vw]">
           <div data-shade className="absolute inset-0 -z-10 bg-ink opacity-0" />
-          <p className="max-w-[24em] text-[clamp(1.35rem,3vw,3.4rem)] leading-[1.18] tracking-[-0.02em]">
+          <p data-hover className="max-w-[24em] [--hover-color:#7fa6ff] text-[clamp(1.35rem,3vw,3.4rem)] leading-[1.18] tracking-[-0.02em]">
             {INTRO.split(" ").map((word, i) => (
-              <Fragment key={i}><span data-word className="inline-block opacity-0">{word}</span>{" "}</Fragment>
+              <Fragment key={i}><span data-word className="hover-char opacity-0">{word}</span>{" "}</Fragment>
             ))}
           </p>
         </div>

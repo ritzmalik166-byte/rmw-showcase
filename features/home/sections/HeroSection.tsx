@@ -14,14 +14,14 @@ export function HeroSection() {
           </p>
           <Link
             href="/#work"
-            className="mt-6 inline-block bg-plum px-6 py-3.5 font-medium text-haze transition-colors hover:bg-tangerine hover:text-plum"
+            className="mt-6 inline-block bg-navy px-6 py-3.5 font-medium text-haze transition-colors hover:bg-royal hover:text-navy"
           >
             See the projects
           </Link>
         </div>
       </div>
       {/* Showreel slot: replace the wordmark with a video when it is ready. */}
-      <div className="mt-12 grid aspect-[4/3] place-items-center bg-tangerine px-[8%] text-plum md:mt-20 md:aspect-[21/9]">
+      <div className="mt-12 grid aspect-[4/3] place-items-center bg-royal px-[8%] text-navy md:mt-20 md:aspect-[21/9]">
         <Wordmark className="w-full max-w-5xl" accentClassName="fill-haze" />
       </div>
     </section>

@@ -1,5 +1,7 @@
-// The projects and films are RMW's own. All other copy and contact details still come
-// from the Figma reference (screenshots of 4design.co.in). Replace them before publishing.
+import type { Form } from "../stage/model";
+
+// Projects, films, contact details and social links are RMW's own. The intro, about and numbers
+// copy still comes from the Figma reference (4design.co.in). Replace it before publishing.
 
 export const brand = {
   name: "4:DESIGN",
@@ -8,32 +10,51 @@ export const brand = {
   year: 2026,
 };
 
-const phone = "+91 981 122 5522";
-const email = "info@4design.co.in";
-const address = "B-10, Chirag Enclave, Greater Kailash 1, New Delhi 110048";
+const phones = ["+91 7290002168", "+91 9220516777"];
+const email = "info@ritzmediaworld.com";
+const address = "7th Floor, Tower A2, Corporate Park, Sector 142, Noida 201305, Uttar Pradesh, India";
+const callHref = (phone: string) => `tel:${phone.replaceAll(" ", "")}`;
 
 export const contact = {
   address,
-  phoneHref: `tel:${phone.replaceAll(" ", "")}`,
   mailHref: `mailto:${email}`,
-  // The design does not show the account name, so this opens Instagram's home page.
-  instagramHref: "https://www.instagram.com/",
-  whatsappHref: `https://wa.me/${phone.replace(/\D/g, "")}`,
+  // Assumes the first number is on WhatsApp.
+  whatsappHref: `https://wa.me/${phones[0].replace(/\D/g, "")}`,
   mapHref: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`,
 };
 
-export const contactLinks = [
-  { label: phone, note: "Call", href: contact.phoneHref, tight: true },
-  { label: email, note: "Mail", href: contact.mailHref },
-  { label: "Instagram", note: "Follow", href: contact.instagramHref },
-  { label: "Find us", note: "Location", href: contact.mapHref },
+/** Shown in the menu. */
+export const contactGroups = [
+  { title: "Call us", links: phones.map((phone) => ({ label: phone, href: callHref(phone) })) },
+  { title: "Write to us", links: [{ label: email, href: contact.mailHref }] },
+  { title: "Visit us", links: [{ label: address, href: contact.mapHref }] },
 ];
 
-export const navigation = [
-  { label: "Work", href: "/#work" },
-  { label: "What we do", href: "/#services" },
-  { label: "About", href: "/#about" },
-  { label: "Contact", href: "/#contact" },
+export const contactLinks = [
+  ...phones.map((phone) => ({ label: phone, note: "Horn karo", href: callHref(phone) })),
+  { label: email, note: "Chitthi bhejo", href: contact.mailHref },
+  { label: "Visit us", note: "Chai pe aao", href: contact.mapHref },
+];
+
+export const socials = [
+  { label: "Instagram", href: "https://www.instagram.com/ritzmediaworld/" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/company/ritzmediaworld/" },
+  { label: "YouTube", href: "https://www.youtube.com/@ritzmediaworld" },
+  { label: "Facebook", href: "https://www.facebook.com/ritzmediaworld/" },
+  { label: "X", href: "https://x.com/ritzmediaworld" },
+];
+
+/** `form` is the shape the 3D leaves take while the menu link is pointed at. */
+export const navigation: { label: string; href: string; form: Form }[] = [
+  { label: "Films", href: "/#work", form: "iris" },
+  { label: "Outdoor", href: "/#outdoor", form: "fan" },
+  { label: "Reels", href: "/#reels", form: "helix" },
+  { label: "Posters", href: "/#posters", form: "lotus" },
+  { label: "Print & identity", href: "/#print", form: "turbine" },
+  { label: "What we do", href: "/#services", form: "lotus" },
+  { label: "About", href: "/#about", form: "helix" },
+  { label: "Recognition", href: "/#numbers", form: "columns" },
+  { label: "Contact", href: "/#contact", form: "logo" },
 ];
 
 const BLOB = "https://contenaissance.blob.core.windows.net/ct-assets";
@@ -64,6 +85,12 @@ const reel = (src: string, poster: string, caption: string, alt: string): VideoM
 });
 
 export const showreel = film(`${SITE}/next-gen-stories.mp4`, "next-gen-stories", "Ritz Media World - Next-gen stories", "Ritz Media World film of people in colourful Rajasthani dress at sunset");
+
+/** Plays behind the contact details in the footer. */
+export const officeFilm = film("https://otherassets.blob.core.windows.net/rmw/New%20Office%20Walkthrough%20Video_2.mp4", "office-walkthrough", "Ritz Media World - Office walkthrough", "Walkthrough of the Ritz Media World office");
+
+/** Plays inside the hero headline, so it is left out of the film list below. */
+export const headlineReel = film(`${SITE}/motion-website-reel.mp4`, "motion-website-reel", "RMW - Services reel", "Folk musician and a cartoon character in the desert");
 
 /**
  * One inner array per desktop row. Items in a row share one height, and their
@@ -134,7 +161,6 @@ export const projectRows: Project[][] = [
     film(`${BLOB}/08.MP4`, "08", "AI film - Spotlight", "Performer in a hat standing under a spotlight"),
     image("logo-1", 256, 319, "Numax Civil Lines - Logo", "Numax Civil Lines sign on a grey wall"),
     image("logo-2", 256, 319, "Kinza Estate - Logo", "Kinza Estate sign on a grey wall"),
-    film(`${SITE}/motion-website-reel.mp4`, "motion-website-reel", "RMW - Services reel", "Folk musician and a cartoon character in the desert"),
   ],
 ];
 
@@ -151,6 +177,14 @@ export const reels = allWork.filter(isVideo).filter((item) => ratio(item) < 1);
 export const hoardings = allWork.filter(isImage).filter((item) => ratio(item) > 1.4);
 export const tableWork = allWork.filter(isImage).filter(onTable);
 export const posters = allWork.filter(isImage).filter((item) => ratio(item) <= 1.4 && !onTable(item));
+
+/** Where menu links land on the still page: the first item of each kind of work. */
+export const workAnchors: Record<string, string> = {
+  [hoardings[0].src]: "outdoor",
+  [reels[0].src]: "reels",
+  [posters[0].src]: "posters",
+  [tableWork[0].src]: "print",
+};
 
 export const services = [
   { title: "Branding", detail: "Brand strategy and positioning, brand naming, logo and brand identity design, packaging design and brand guidelines." },

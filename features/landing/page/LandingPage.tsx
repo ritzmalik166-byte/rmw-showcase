@@ -1,3 +1,4 @@
+import { TextHover } from "../motion/HoverText";
 import { MotionSwitch } from "../motion/MotionSwitch";
 import { ApertureModel } from "../stage/ApertureModel";
 import { AboutScene } from "../stage/scenes/AboutScene";
@@ -15,6 +16,7 @@ import { StaticPage } from "./StaticPage";
 export function LandingPage() {
   return (
     <MotionSwitch still={<StaticPage />}>
+      <TextHover />
       <ApertureModel />
       <OpeningScene />
       <FilmsScene />

@@ -38,21 +38,28 @@ async function start() {
     prevent: ({ href }) => !href.includes("#"),
     transitions: [
       {
-        name: "self",
+        // Barba skips `once` on a transition named "self", so the loader needs its own entry.
+        name: "loader",
         once: async () => {
           const text = layer.querySelector("span")!;
-          const count = { value: 0 };
-          await gsap.to(count, {
-            value: 100,
-            duration: 1.1,
-            ease: "power2.inOut",
-            onUpdate: () => {
-              text.textContent = String(Math.round(count.value)).padStart(3, "0");
-            },
+          // Count per frame, not by the clock, so numbers never skip while the 3D model loads.
+          await new Promise<void>((done) => {
+            let count = 0;
+            const step = () => {
+              count = Math.min(100, count + 0.5 + Math.sin((count / 100) * Math.PI) * 1.6);
+              text.textContent = String(Math.floor(count)).padStart(3, "0");
+              if (count < 100) return;
+              gsap.ticker.remove(step);
+              done();
+            };
+            gsap.ticker.add(step);
           });
           layer.classList.remove("curtain-loading");
           await move(1, 1.2);
         },
+      },
+      {
+        name: "self",
         leave: async () => {
           scroll.lenis?.stop();
           state.open = 1;

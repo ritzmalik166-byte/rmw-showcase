@@ -3,7 +3,7 @@ import { numbers } from "../data/landing";
 
 export function NumbersSection() {
   return (
-    <section className="grid gap-x-5 gap-y-10 px-5 pt-[171px] pb-[116px] md:pl-[38px] lg:grid-cols-[603fr_1224fr]">
+    <section id="numbers" className="grid gap-x-5 gap-y-10 px-5 pt-[171px] pb-[116px] md:pl-[38px] lg:grid-cols-[603fr_1224fr]">
       <h2 className="label">Numbers and recognition</h2>
       <div className="pt-px [&>div:last-child]:border-b-0">
         {numbers.map((item) => (

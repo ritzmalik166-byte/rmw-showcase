@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { brand } from "../data/landing";
+import { ProjectVideo } from "../components/ProjectVideo";
+import { brand, headlineReel } from "../data/landing";
 
 export function HeroSection() {
   return (
@@ -16,14 +17,9 @@ export function HeroSection() {
       <h1 className="text-[clamp(2.25rem,3.675vw,70px)] leading-[1.014] tracking-[-0.03em] uppercase">
         <span className="relative -top-0.5 mb-[13px] flex items-center max-sm:flex-wrap">
           Branding
-          <Image
-            src="/images/hero-inline.webp"
-            alt=""
-            width={120}
-            height={67}
-            unoptimized
-            className="relative top-0.5 mr-[15px] ml-3 h-auto w-[1.714em]"
-          />
+          <span className="relative mr-[15px] ml-3 inline-block aspect-video w-[1.714em] overflow-hidden">
+            <ProjectVideo video={headlineReel} />
+          </span>
           agency
         </span>
         <span className="block">From New Delhi,</span>

@@ -7,7 +7,7 @@ type WordmarkProps = {
 /** RMW drawn from separate blocks, so each piece can be animated later. */
 export function Wordmark({
   className,
-  accentClassName = "fill-tangerine",
+  accentClassName = "fill-royal",
 }: WordmarkProps) {
   return (
     <svg viewBox="0 0 1200 400" className={className} role="img" aria-label="RMW">

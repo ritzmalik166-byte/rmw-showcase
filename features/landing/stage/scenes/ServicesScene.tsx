@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useRef, useState } from "react";
 import { industries, services } from "../../data/landing";
+import { HoverText } from "../../motion/HoverText";
 import { useScene } from "../../motion/useScene";
 
 const items = [...services, ...industries];
@@ -35,7 +36,7 @@ export function ServicesScene() {
 
   return (
     <section ref={root} id="services" data-scene="services" className="relative text-paper" style={{ height: `${items.length * 65 + 60}svh` }}>
-      <div className="backdrop bg-plum" />
+      <div className="backdrop bg-navy" />
       <div className="stage">
         <h2 className="label absolute top-[88px] left-5">What we do</h2>
         <dl className="sr-only">
@@ -45,8 +46,8 @@ export function ServicesScene() {
         </dl>
         <div aria-hidden="true" className="absolute inset-x-5 top-1/2 [perspective:1100px] [transform-style:preserve-3d]">
           {items.map((item) => (
-            <p key={item.title} data-name className="absolute left-0 text-[clamp(2.3rem,8.4vw,10rem)] leading-none tracking-[-0.045em] whitespace-nowrap [backface-visibility:hidden]">
-              {item.title}
+            <p key={item.title} data-name data-hover className="[--hover-color:var(--color-sky)] absolute left-0 text-[clamp(2.3rem,8.4vw,10rem)] leading-none tracking-[-0.045em] whitespace-nowrap [backface-visibility:hidden]">
+              <HoverText text={item.title} />
             </p>
           ))}
         </div>
@@ -54,13 +55,14 @@ export function ServicesScene() {
           <AnimatePresence mode="wait" initial={false}>
             <motion.p
               key={current}
-              className="copy"
+              data-hover
+              className="copy [--hover-color:var(--color-sky)]"
               initial={{ clipPath: "polygon(0% 0%, 0% 0%, -30% 100%, -30% 100%)" }}
               animate={{ clipPath: "polygon(0% 0%, 130% 0%, 100% 100%, -30% 100%)" }}
               exit={{ clipPath: "polygon(130% 0%, 130% 0%, 100% 100%, 100% 100%)" }}
               transition={{ duration: 0.32, ease: [0.7, 0, 0.2, 1] }}
             >
-              {items[current].detail}
+              <HoverText text={items[current].detail} by="word" />
             </motion.p>
           </AnimatePresence>
         </div>

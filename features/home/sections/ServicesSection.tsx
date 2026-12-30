@@ -2,7 +2,7 @@ import { services } from "../data/home";
 
 export function ServicesSection() {
   return (
-    <section id="services" className="gutter section-space bg-plum text-haze">
+    <section id="services" className="gutter section-space bg-navy text-haze">
       <h2 className="heading-xl">What we make</h2>
       <dl className="mt-12 grid gap-x-8 gap-y-12 sm:grid-cols-2 md:mt-20 lg:grid-cols-4">
         {services.map((service) => (

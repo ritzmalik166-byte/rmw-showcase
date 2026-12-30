@@ -36,12 +36,12 @@ export function ReelsScene() {
   });
 
   return (
-    <section ref={root} data-scene="reels" className="relative text-paper" style={{ height: `${reels.length * 75}svh` }}>
-      <div className="backdrop bg-ink" />
+    <section ref={root} id="reels" data-scene="reels" className="relative text-paper" style={{ height: `${reels.length * 75}svh` }}>
+      <div className="backdrop bg-navy" />
       <div className="stage grid place-items-center [perspective:1400px]">
         <div className="relative aspect-[9/16] h-[min(66svh,110vw)] [transform-style:preserve-3d]">
           {reels.map((reel) => (
-            <div key={reel.src} data-reel data-media-active="false" className="invisible absolute inset-0 overflow-hidden bg-plum">
+            <div key={reel.src} data-reel data-media-active="false" className="invisible absolute inset-0 overflow-hidden bg-navy">
               <ProjectVideo video={reel} />
             </div>
           ))}

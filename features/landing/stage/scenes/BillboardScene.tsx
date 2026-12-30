@@ -30,7 +30,7 @@ export function BillboardScene() {
   });
 
   return (
-    <section ref={root} data-scene="billboard" className="relative h-[460svh]">
+    <section ref={root} id="outdoor" data-scene="billboard" className="relative h-[460svh]">
       <div className="backdrop bg-paper" />
       <div className="stage grid place-items-center [perspective:1600px]">
         <div className="w-[min(88vw,calc((100svh-220px)*1.504))] [container-type:inline-size] [transform-style:preserve-3d]" data-board>

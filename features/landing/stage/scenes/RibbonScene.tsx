@@ -34,7 +34,7 @@ export function RibbonScene() {
   });
 
   return (
-    <section ref={root} data-scene="ribbon" className="relative h-[480svh]">
+    <section ref={root} id="posters" data-scene="ribbon" className="relative h-[480svh]">
       <div className="backdrop bg-paper" />
       <div className="stage [perspective:1300px]">
         {posters.map((item) => (

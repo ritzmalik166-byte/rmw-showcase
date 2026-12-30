@@ -3,11 +3,12 @@
 @theme {
   --color-haze: #ffffff;
   --color-mist: #f3f2f7;
-  --color-plum: #1c1024;
-  --color-tangerine: #ff5a1f;
-  --color-lilac: #b9a5ff;
-  --color-muted: #63576d;
+  --color-navy: #0c143c;
+  --color-royal: #1d4ed8;
+  --color-ice: #b4ccff;
+  --color-muted: #545c78;
   --color-paper: #f6f3ec;
+  --color-sky: #4f86ff;
   --color-ink: #000000;
 }
 
@@ -41,12 +42,12 @@ body {
 }
 
 ::selection {
-  background: var(--color-tangerine);
-  color: var(--color-plum);
+  background: var(--color-ice);
+  color: var(--color-navy);
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-tangerine);
+  outline: 3px solid var(--color-sky);
   outline-offset: 4px;
 }
 
@@ -128,7 +129,7 @@ body {
   place-items: center;
   visibility: hidden;
   perspective: 900px;
-  background: var(--color-plum);
+  background: var(--color-navy);
   color: var(--color-paper);
   font-size: clamp(3rem, 11vw, 12rem);
   line-height: 1;
@@ -152,4 +153,20 @@ body {
   to {
     visibility: hidden;
   }
+}
+
+/* Letters that swell and colour around the pointer; motion/HoverText.tsx sets --near. */
+@property --near {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.hover-char {
+  display: inline-block;
+  color: color-mix(in oklab, var(--hover-color, var(--color-royal)) calc(var(--near) * 100%), currentColor);
+  translate: calc(var(--near) * var(--side, 0) * 0.05em) calc(var(--near) * var(--lift, 1) * -0.13em);
+  rotate: calc(var(--near) * var(--side, 0) * 7deg);
+  scale: calc(1 + var(--near) * var(--lift, 1) * 0.2);
+  transition: --near 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }

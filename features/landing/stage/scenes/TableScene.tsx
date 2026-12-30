@@ -38,8 +38,8 @@ export function TableScene() {
   });
 
   return (
-    <section ref={root} data-scene="table" className="relative h-[380svh]">
-      <div className="backdrop bg-lilac" />
+    <section ref={root} id="print" data-scene="table" className="relative h-[380svh]">
+      <div className="backdrop bg-ice" />
       <div className="stage grid place-items-center px-5 [perspective:1500px]">
         <div
           data-table
@@ -51,8 +51,8 @@ export function TableScene() {
               <div className="min-w-[40%] md:min-w-[22%] [transform-style:preserve-3d]" style={{ flex: `${item.width / item.height} 1 0` }}>
                 <div data-card className="relative [transform-style:preserve-3d]" style={{ aspectRatio: `${item.width} / ${item.height}` }}>
                   <Image src={item.src} alt={item.alt} fill quality={90} loading="eager" sizes="(min-width: 768px) 25vw, 50vw" className="[backface-visibility:hidden]" />
-                  <div aria-hidden="true" className="absolute inset-0 rotate-y-180 bg-plum [backface-visibility:hidden]">
-                    <div className="absolute inset-3 border border-tangerine" />
+                  <div aria-hidden="true" className="absolute inset-0 rotate-y-180 bg-navy [backface-visibility:hidden]">
+                    <div className="absolute inset-3 border border-royal" />
                   </div>
                 </div>
                 <figcaption className="caption mt-2 truncate leading-[1.4]">{item.caption}</figcaption>
