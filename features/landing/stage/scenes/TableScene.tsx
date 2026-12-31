@@ -3,11 +3,13 @@
 import Image from "next/image";
 import { useRef } from "react";
 import { tableWork } from "../../data/landing";
+import { useNear } from "../../motion/useNear";
 import { between, mix, smooth, useScene } from "../../motion/useScene";
 
 /** A face-down deck, dealt out and turned over as you scroll. */
 export function TableScene() {
   const root = useRef<HTMLElement>(null);
+  const near = useNear(root);
 
   useScene(root, (section) => {
     const table = section.querySelector<HTMLElement>("[data-table]")!;
@@ -50,7 +52,7 @@ export function TableScene() {
             <figure key={item.src} className="contents">
               <div className="min-w-[40%] md:min-w-[22%] [transform-style:preserve-3d]" style={{ flex: `${item.width / item.height} 1 0` }}>
                 <div data-card className="relative [transform-style:preserve-3d]" style={{ aspectRatio: `${item.width} / ${item.height}` }}>
-                  <Image src={item.src} alt={item.alt} fill quality={90} loading="eager" sizes="(min-width: 768px) 25vw, 50vw" className="[backface-visibility:hidden]" />
+                  <Image src={item.src} alt={item.alt} fill quality={90} loading={near ? "eager" : "lazy"} sizes="(min-width: 768px) 25vw, 50vw" className="[backface-visibility:hidden]" />
                   <div aria-hidden="true" className="absolute inset-0 rotate-y-180 bg-navy [backface-visibility:hidden]">
                     <div className="absolute inset-3 border border-royal" />
                   </div>

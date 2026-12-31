@@ -2,11 +2,14 @@
 
 import { useEffect, useRef } from "react";
 import type { VideoMedia } from "../data/landing";
+import { pageReady } from "../motion/loading";
 import { isMediaActive, MEDIA_EVENT } from "../motion/media";
+import { useNear } from "../motion/useNear";
 
 /** Silent looping video. It loads and plays only while visible. */
 export function ProjectVideo({ video, className = "" }: { video: VideoMedia; className?: string }) {
   const ref = useRef<HTMLVideoElement>(null);
+  const near = useNear(ref);
 
   useEffect(() => {
     const element = ref.current;
@@ -19,8 +22,9 @@ export function ProjectVideo({ video, className = "" }: { video: VideoMedia; cla
     element.muted = true;
     let resumeAt = 0;
     let visible = false;
+    let ready = false;
     const update = () => {
-      if (visible && isMediaActive(element)) {
+      if (ready && visible && isMediaActive(element)) {
         if (!element.hasAttribute("src")) {
           element.src = video.src;
           element.currentTime = resumeAt;
@@ -44,8 +48,13 @@ export function ProjectVideo({ video, className = "" }: { video: VideoMedia; cla
       { threshold: 0.1 },
     );
     observer.observe(element);
+    void pageReady.promise.then(() => {
+      ready = true;
+      update();
+    });
     element.addEventListener(MEDIA_EVENT, update);
     return () => {
+      visible = false;
       observer.disconnect();
       element.removeEventListener(MEDIA_EVENT, update);
     };
@@ -55,7 +64,7 @@ export function ProjectVideo({ video, className = "" }: { video: VideoMedia; cla
     <video
       ref={ref}
       src={video.src}
-      poster={video.poster}
+      poster={near ? video.poster : undefined}
       aria-label={video.alt}
       muted
       loop

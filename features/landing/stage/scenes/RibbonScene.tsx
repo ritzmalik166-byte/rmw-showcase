@@ -3,11 +3,13 @@
 import Image from "next/image";
 import { useRef } from "react";
 import { posters } from "../../data/landing";
+import { useNear } from "../../motion/useNear";
 import { mix, useScene } from "../../motion/useScene";
 
 /** Posters travel along a wave, leaning into its slope like cloth pulled over a line. */
 export function RibbonScene() {
   const root = useRef<HTMLElement>(null);
+  const near = useNear(root);
 
   useScene(root, (section) => {
     const view = window.innerWidth;
@@ -44,7 +46,7 @@ export function RibbonScene() {
             className="invisible absolute top-1/2 left-0 h-[min(54svh,120vw)] will-change-transform"
             style={{ aspectRatio: `${item.width} / ${item.height}` }}
           >
-            <Image src={item.src} alt={item.alt} width={item.width} height={item.height} quality={90} loading="eager" sizes="(min-width: 768px) 40vw, 80vw" className="size-full" />
+            <Image src={item.src} alt={item.alt} width={item.width} height={item.height} quality={90} loading={near ? "eager" : "lazy"} sizes="(min-width: 768px) 40vw, 80vw" className="size-full" />
             <figcaption className="caption mt-3 truncate leading-[1.4]">{item.caption}</figcaption>
           </figure>
         ))}

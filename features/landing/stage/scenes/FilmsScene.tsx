@@ -8,6 +8,7 @@ import { Caption } from "../../motion/Caption";
 import { cuts } from "../../motion/cuts";
 import { HoverText } from "../../motion/HoverText";
 import { setMediaActive } from "../../motion/media";
+import { useNear } from "../../motion/useNear";
 import { between, clamp01, mix, smooth, useScene } from "../../motion/useScene";
 import { CUT_END, CUT_START, filmTurn } from "../model";
 
@@ -44,9 +45,10 @@ function capture(target: HTMLCanvasElement, index: number, videos: HTMLVideoElem
   pen.restore();
 }
 
-/** One screen, many films. Shots, light, water, fire and ink turn each one into the next. */
+/** One screen, many films. Light, glass, water, fire and ink turn each one into the next. */
 export function FilmsScene() {
   const root = useRef<HTMLElement>(null);
+  const near = useNear(root);
   const live = useRef({ from: -1, to: 0, cut: 0, near: false });
   const [current, setCurrent] = useState(0);
 
@@ -108,7 +110,7 @@ export function FilmsScene() {
 
   useEffect(() => {
     const section = root.current;
-    if (!section) return;
+    if (!section || !near) return;
     const overlay = section.querySelector<HTMLCanvasElement>("[data-overlay]")!;
     const glow = section.querySelector<HTMLCanvasElement>("[data-glow]")!;
     const pen = overlay.getContext("2d");
@@ -152,7 +154,7 @@ export function FilmsScene() {
       gsap.ticker.remove(draw);
       window.removeEventListener("resize", measure);
     };
-  }, []);
+  }, [near]);
 
   return (
     <section ref={root} id="work" data-scene="films" className="relative text-paper" style={{ height: `${films.length * 165 + 100}svh` }}>

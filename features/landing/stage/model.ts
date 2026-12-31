@@ -56,7 +56,8 @@ const desktop: Record<SceneName, Stop[]> = {
   contact: [
     stop("iris", 0.74, 0.5, 0.7, [0, 0, -3], ROYAL),
     { ...stop("iris", 0.72, 0.58, 0.6, [0, 0, 0], SKY, 0.1), at: 0.42 },
-    // The logo's size is its share of the screen width; see getStops.
+    // The logo's size is its share of the screen width; see getStops. ApertureModel then fits it
+    // into the footer's [data-logo-slot].
     { ...stop("logo", 0.5, 0.76, 0.92, [0, 0, 0], SKY), at: 0.86 },
     stop("logo", 0.5, 0.76, 0.92, [0, 0, 0], SKY),
   ],

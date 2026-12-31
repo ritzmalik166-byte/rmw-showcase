@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { hoardings } from "../../data/landing";
 import { Caption } from "../../motion/Caption";
+import { useNear } from "../../motion/useNear";
 import { clamp01, smooth, useScene } from "../../motion/useScene";
 
 const SLATS = 14;
@@ -10,6 +11,7 @@ const SLATS = 14;
 /** A tri-vision billboard: turning slats, each with a slice of every hoarding on its four sides. */
 export function BillboardScene() {
   const root = useRef<HTMLElement>(null);
+  const near = useNear(root);
   const [current, setCurrent] = useState(0);
 
   useScene(root, (section) => {
@@ -43,7 +45,7 @@ export function BillboardScene() {
                     className="absolute inset-y-0 -inset-x-px [backface-visibility:hidden]"
                     style={{
                       transform: `rotateY(${side * 90}deg) translateZ(var(--depth))`,
-                      backgroundImage: `url("${item.src}")`,
+                      backgroundImage: near ? `url("${item.src}")` : undefined,
                       backgroundSize: `${SLATS * 100}% 100%`,
                       backgroundPosition: `${(i / (SLATS - 1)) * 100}% 0`,
                     }}

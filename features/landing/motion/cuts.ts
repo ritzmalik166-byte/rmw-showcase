@@ -1,5 +1,5 @@
 // Film-to-film transitions, drawn on a 2D canvas. Canvas can draw videos from other sites
-// (it only blocks reading them back), so the moving footage itself bends, burns and breaks.
+// (it only blocks reading them back), so the moving footage itself bends, burns and melts.
 // `p` follows the scroll; `time` keeps water, fire and light alive when scrolling stops.
 type Source = CanvasImageSource;
 type Pen = CanvasRenderingContext2D;
@@ -38,128 +38,31 @@ function glow(pen: Pen, x: number, y: number, radius: number, stops: [number, st
   pen.fillRect(x - radius, y - radius, radius * 2, radius * 2);
 }
 
-// ---- Bullet shots ----
+// ---- Veil ----
 
-const SHOTS = [[0.3, 0.36], [0.68, 0.28], [0.5, 0.62], [0.16, 0.72], [0.84, 0.66], [0.44, 0.2]];
-const shotAt = (i: number) => 0.04 + i * 0.085;
+/** A wide, soft edge glides across while both films drift slowly, like a slow camera move. */
+const veil: Cut = (pen, from, to, w, h, p) => {
+  const t = smooth(clamp(p));
+  const drift = (target: Pen, image: Source, scale: number, shift: number) =>
+    target.drawImage(image, (w - w * scale) / 2 + shift * w, (h - h * scale) / 2, w * scale, h * scale);
+  // Each film moves less than its zoom has gained, so no border ever shows.
+  drift(pen, from, 1 + t * 0.12, t * -0.05);
 
-/** Shots punch holes through the film; the cracked glass then drops away. */
-const bullets: Cut = (pen, from, to, w, h, p) => {
-  const glass = layer("glass", w, h);
-  glass.pen.drawImage(from, 0, 0, w, h);
-  let kick = 0;
-  SHOTS.forEach(([sx, sy], i) => {
-    const age = p - shotAt(i);
-    if (age <= 0) return;
-    kick = Math.max(kick, 1 - age / 0.04);
-    const [x, y] = [sx * w, sy * h];
-    const spread = 1 - (1 - span(age, 0, 0.07)) ** 3;
-    const hole = h * 0.035 * spread * (1 + span(p, 0.5, 0.62) * 0.6);
-    const crack = h * (0.2 + noise(i + 40) * 0.2) * spread;
-    // Frosted glass round the wound.
-    glow(glass.pen, x, y, hole * 3.6, [[0, "rgba(235,242,255,0.9)"], [0.45, "rgba(214,228,255,0.45)"], [1, "rgba(214,228,255,0)"]]);
-    const rays = 13;
-    const reach = (k: number) => crack * (0.45 + noise(i * 31 + k) * 0.75);
-    const angle = (k: number) => (k / rays) * TAU + noise(i * 17 + (k % rays)) * 0.34;
-    for (const [color, width, shift] of [["rgba(6,10,34,0.65)", 2.6, 1.6], ["rgba(238,244,255,0.9)", 1.3, 0]] as const) {
-      glass.pen.strokeStyle = color;
-      glass.pen.lineWidth = width;
-      glass.pen.beginPath();
-      for (let k = 0; k < rays; k++) {
-        const a = angle(k);
-        const bend = a + (noise(i * 7 + k) - 0.5) * 0.3;
-        const r = reach(k);
-        glass.pen.moveTo(x + Math.cos(a) * hole + shift, y + Math.sin(a) * hole + shift);
-        glass.pen.lineTo(x + Math.cos(bend) * r * 0.5 + shift, y + Math.sin(bend) * r * 0.5 + shift);
-        glass.pen.lineTo(x + Math.cos(a) * r + shift, y + Math.sin(a) * r + shift);
-      }
-      for (const ring of [0.2, 0.42]) {
-        for (let k = 0; k < rays; k++) {
-          if (noise(i * 53 + k + ring * 10) < 0.28) continue;
-          const r = crack * ring * (0.85 + noise(k + i) * 0.3);
-          glass.pen.moveTo(x + Math.cos(angle(k)) * r + shift, y + Math.sin(angle(k)) * r + shift);
-          const next = k + 1 === rays ? angle(0) + TAU : angle(k + 1);
-          glass.pen.lineTo(x + Math.cos(next) * r + shift, y + Math.sin(next) * r + shift);
-        }
-      }
-      glass.pen.stroke();
-    }
-    glass.pen.globalCompositeOperation = "destination-out";
-    glass.pen.beginPath();
-    for (let k = 0; k < 16; k++) {
-      const r = hole * (0.72 + noise(i * 11 + k) * 0.5);
-      glass.pen.lineTo(x + Math.cos((k / 16) * TAU) * r, y + Math.sin((k / 16) * TAU) * r);
-    }
-    glass.pen.fill();
-    glass.pen.globalCompositeOperation = "source-over";
-  });
-
-  pen.drawImage(to, 0, 0, w, h);
-  const fall = span(p, 0.56, 1);
-  pen.save();
-  pen.translate((noise(Math.floor(p * 400)) - 0.5) * kick * w * 0.02, (noise(Math.floor(p * 400) + 9) - 0.5) * kick * h * 0.03);
-  if (fall === 0) {
-    pen.drawImage(glass.canvas, 0, 0);
-  } else {
-    pieces(w, h).forEach((piece, i) => {
-      const [cx, cy] = [(piece[0][0] + piece[1][0] + piece[2][0]) / 3, (piece[0][1] + piece[1][1] + piece[2][1]) / 3];
-      const near = Math.min(...SHOTS.map(([x, y]) => Math.hypot(cx / w - x, cy / h - y)));
-      const local = span(fall, near * 0.7 + noise(i) * 0.12, near * 0.7 + 0.62);
-      if (local >= 1) return;
-      const drop = local * local;
-      pen.save();
-      pen.translate(cx + (cx - w / 2) * drop * 0.5, cy + drop * h * 1.5);
-      pen.rotate((noise(i) - 0.5) * 4 * drop);
-      pen.scale((1 + drop * 0.5) * Math.cos(drop * 1.4 * noise(i + 3)), 1 + drop * 0.5);
-      pen.beginPath();
-      piece.forEach(([x, y]) => pen.lineTo(x - cx, y - cy));
-      pen.closePath();
-      if (local > 0) {
-        pen.strokeStyle = ice(0.9 * (1 - local));
-        pen.lineWidth = 2;
-        pen.stroke();
-      }
-      pen.clip();
-      pen.drawImage(glass.canvas, -cx, -cy);
-      pen.restore();
-    });
-  }
-  pen.restore();
-
-  SHOTS.forEach(([sx, sy], i) => {
-    const flash = 1 - Math.abs(p - shotAt(i) - 0.012) / 0.026;
-    if (flash <= 0) return;
-    pen.globalCompositeOperation = "lighter";
-    glow(pen, sx * w, sy * h, h * 0.42 * flash, [[0, `rgba(255,255,255,${flash})`], [0.2, `rgba(180,204,255,${flash * 0.7})`], [1, "rgba(29,78,216,0)"]]);
-    pen.globalCompositeOperation = "source-over";
-  });
+  const next = layer("next", w, h);
+  // The edge leans a little and starts and ends fully outside the frame.
+  const [lean, feather] = [h * 0.22, w * 0.55];
+  const x = mix(w + lean, -feather - lean, t);
+  const slope = lean / h;
+  // The gradient runs square to the leaning edge.
+  const run = feather / (1 + slope * slope);
+  const edge = next.pen.createLinearGradient(x, h / 2, x + run, h / 2 + run * slope);
+  for (let i = 0; i <= 8; i++) edge.addColorStop(i / 8, `rgba(0,0,0,${smooth(i / 8).toFixed(3)})`);
+  next.pen.fillStyle = edge;
+  next.pen.fillRect(0, 0, w, h);
+  next.pen.globalCompositeOperation = "source-in";
+  drift(next.pen, to, 1 + (1 - t) * 0.12, (1 - t) * 0.05);
+  pen.drawImage(next.canvas, 0, 0);
 };
-
-type Triangle = [number, number][];
-let cached: { key: string; list: Triangle[] } | null = null;
-/** The film cut into uneven triangles, like broken glass. */
-function pieces(w: number, h: number) {
-  const key = `${w}x${h}`;
-  if (cached?.key === key) return cached.list;
-  const [cols, rows] = [8, 5];
-  const corner = (x: number, y: number): [number, number] => {
-    const seed = x * 13 + y * 57;
-    return [
-      (x + (x === 0 || x === cols ? 0 : (noise(seed) - 0.5) * 0.8)) * (w / cols),
-      (y + (y === 0 || y === rows ? 0 : (noise(seed + 5) - 0.5) * 0.8)) * (h / rows),
-    ];
-  };
-  const list: Triangle[] = [];
-  for (let y = 0; y < rows; y++) {
-    for (let x = 0; x < cols; x++) {
-      const [a, b, c, d] = [corner(x, y), corner(x + 1, y), corner(x + 1, y + 1), corner(x, y + 1)];
-      if ((x + y) % 2) list.push([a, b, c], [a, c, d]);
-      else list.push([a, b, d], [b, c, d]);
-    }
-  }
-  cached = { key, list };
-  return list;
-}
 
 // ---- Flashlight ----
 
@@ -215,77 +118,38 @@ const flashlight: Cut = (pen, from, to, w, h, p, time) => {
   pen.globalCompositeOperation = "source-over";
 };
 
-// ---- Lightning ----
+// ---- Fluted glass ----
 
-const BOLT = Array.from({ length: 15 }, (_, i): [number, number] => [0.6 - (i / 14) * 0.2 + (i % 14 ? (noise(i + 2) - 0.5) * 0.15 : 0), i / 14]);
+const RIBS = 26;
 
-function strokeBolt(pen: Pen, points: [number, number][], width: number) {
-  for (const [color, size] of [["rgba(29,78,216,0.35)", 11], ["rgba(79,134,255,0.6)", 5], ["#f2f6ff", 1.6]] as const) {
-    pen.strokeStyle = color;
-    pen.lineWidth = width * size;
-    pen.beginPath();
-    points.forEach(([x, y]) => pen.lineTo(x, y));
-    pen.stroke();
-  }
-}
-
-/** A bolt strikes from the top and splits the film in two. */
-const lightning: Cut = (pen, from, to, w, h, p, time) => {
-  const strike = span(p, 0.03, 0.3);
-  const part = smooth(span(p, 0.36, 1));
-  const points = BOLT.map(([x, y]): [number, number] => [x * w, y * h]);
-  pen.lineJoin = "round";
-  pen.drawImage(to, 0, 0, w, h);
-  pen.fillStyle = `rgba(6,10,34,${((1 - part) * 0.55).toFixed(3)})`;
-  pen.fillRect(0, 0, w, h);
-
-  for (const side of [-1, 1]) {
-    pen.save();
-    pen.translate(side * part * w * 0.78, part * h * 0.1);
-    pen.translate(w / 2, h);
-    pen.rotate(side * part * 0.34);
-    pen.translate(-w / 2, -h);
-    pen.beginPath();
-    points.forEach(([x, y]) => pen.lineTo(x - side * (part ? 0 : 0.6), y));
-    pen.lineTo(side < 0 ? 0 : w, h);
-    pen.lineTo(side < 0 ? 0 : w, 0);
-    pen.closePath();
-    pen.save();
-    pen.clip();
-    pen.drawImage(from, 0, 0, w, h);
-    pen.fillStyle = `rgba(6,10,34,${(strike * 0.45).toFixed(3)})`;
-    pen.fillRect(0, 0, w, h);
-    pen.restore();
-    if (part > 0) {
-      pen.globalAlpha = 1 - part * 0.8;
-      strokeBolt(pen, points, 1.2);
+/** Ribbed glass sweeps over the picture; one film melts into the next behind it. */
+const flutedGlass: Cut = (pen, from, to, w, h, p) => {
+  for (let i = 0; i < RIBS; i++) {
+    // Whole pixels, so no hairline gaps open between ribs.
+    const left = Math.round((i / RIBS) * w);
+    const width = Math.round(((i + 1) / RIBS) * w) - left;
+    const start = (i / (RIBS - 1)) * 0.38;
+    const local = span(p, start, start + 0.62);
+    const bend = Math.sin(local * Math.PI) ** 2;
+    // Each rib is a lens: it squeezes a wider part of the picture into its own width.
+    const seen = width * (1 + bend * 1.3);
+    const sx = clamp(left + width / 2 - seen / 2, 0, w - seen);
+    pen.drawImage(from, sx, 0, seen, h, left, 0, width, h);
+    const blend = smooth(span(local, 0.22, 0.78));
+    if (blend > 0) {
+      pen.globalAlpha = blend;
+      pen.drawImage(to, sx, 0, seen, h, left, 0, width, h);
       pen.globalAlpha = 1;
     }
-    pen.restore();
+    if (bend < 0.01) continue;
+    const round = pen.createLinearGradient(left, 0, left + width, 0);
+    round.addColorStop(0, ice(bend * 0.14));
+    round.addColorStop(0.3, ice(bend * 0.05));
+    round.addColorStop(0.6, "rgba(6,10,34,0)");
+    round.addColorStop(1, `rgba(6,10,34,${(bend * 0.22).toFixed(3)})`);
+    pen.fillStyle = round;
+    pen.fillRect(left, 0, width, h);
   }
-
-  if (part > 0.35 || strike === 0) return;
-  pen.save();
-  pen.globalCompositeOperation = "lighter";
-  const shimmer = 0.75 + Math.sin(time * 31) * 0.15;
-  pen.globalAlpha = shimmer * (1 - part / 0.35);
-  const shown = Math.max(2, Math.ceil(strike * points.length));
-  if (part === 0) strokeBolt(pen, points.slice(0, shown), h / 460);
-  for (let i = 2; i < shown - 1; i += 2) {
-    const side = i % 4 ? 1 : -1;
-    const [x, y] = points[i];
-    const reach = w * (0.09 + noise(i) * 0.16) * span(strike, i / 15, i / 15 + 0.2);
-    const branch = Array.from({ length: 6 }, (_, k): [number, number] => [
-      x + (side * reach * k) / 5,
-      y + (k / 5) * reach * 0.75 + (k ? (noise(i * 9 + k) - 0.5) * h * 0.07 : 0),
-    ]);
-    strokeBolt(pen, branch, h / 1100);
-  }
-  const flash = Math.max(0, 1 - Math.abs(p - 0.32) / 0.07);
-  pen.globalAlpha = flash * 0.5;
-  pen.fillStyle = "#b4ccff";
-  pen.fillRect(0, 0, w, h);
-  pen.restore();
 };
 
 // ---- Bubbles ----
@@ -572,4 +436,4 @@ const ink: Cut = (pen, from, to, w, h, p, time) => {
 };
 
 /** One per change of film, in order. */
-export const cuts: Cut[] = [bullets, flashlight, lightning, bubbles, waterDrop, fire, ink];
+export const cuts: Cut[] = [veil, flashlight, flutedGlass, bubbles, waterDrop, fire, ink];

@@ -105,6 +105,18 @@ body {
   letter-spacing: -0.01em;
 }
 
+/* Phones held sideways and other very low windows. */
+@custom-variant short (@media (max-height: 500px));
+
+/* Limited by the screen height too, so the footer always has room left for the 3D logo. */
+@utility footer-link {
+  font-size: min(max(5.4vw, 1.6rem), 6.2vw, 9.2svh, 100px);
+
+  @media (max-height: 500px) {
+    font-size: 5.6svh;
+  }
+}
+
 /* A tall section holds a stage that stays put while the section scrolls by. */
 @utility stage {
   position: sticky;

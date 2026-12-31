@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { modelReady } from "../motion/loading";
 import { createLeafGeometry, letterCentre } from "./leafGeometry";
 import { menuModel } from "./menuModel";
+import { createStudioLight, fetchStudioLight } from "./studioLight";
 import { easeStop, getStops, isNarrow, mixPlacement, type SceneName, type Stop } from "./model";
 
 const BLADES = 12;
@@ -10,6 +12,10 @@ const BLADES = 12;
 const WHEEL = [5, 11];
 /** Final colours: "RMW" is pale ice, "Showcase" is sky blue. */
 const LETTER_COLORS = ["#bcd2ff", "#2563ff"];
+/** The logo's height as a share of its width, with room for the turning "o" and the tilt. */
+const LOGO_HEIGHT = 0.125;
+/** How quickly the menu shape follows the pointed link, per second. The last blade trails the first. */
+const MENU_PACE = { place: 5, firstBlade: 6.5, lastBlade: 4.5 };
 
 /** Fixed 3D aperture. Its twelve blades regroup in each scene, then become the logo in the footer. */
 export function ApertureModel() {
@@ -22,10 +28,10 @@ export function ApertureModel() {
     let cleanup = () => {};
 
     async function build(canvas: HTMLCanvasElement) {
-      const [THREE, { RoomEnvironment }, { gsap }] = await Promise.all([
+      const [THREE, { gsap }, light] = await Promise.all([
         import("three"),
-        import("three/examples/jsm/environments/RoomEnvironment.js"),
         import("gsap"),
+        fetchStudioLight(),
       ]);
       if (disposed) return;
 
@@ -36,12 +42,11 @@ export function ApertureModel() {
       camera.position.z = 10;
       const worldHeight = 2 * 10 * Math.tan(THREE.MathUtils.degToRad(17.5));
 
-      const pmrem = new THREE.PMREMGenerator(renderer);
-      const environment = pmrem.fromScene(new RoomEnvironment(), 0.04);
-      scene.environment = environment.texture;
-      const light = new THREE.DirectionalLight("#ffffff", 2.5);
-      light.position.set(3, 5, 6);
-      scene.add(light);
+      const environment = createStudioLight(THREE, light);
+      scene.environment = environment;
+      const sun = new THREE.DirectionalLight("#ffffff", 2.5);
+      sun.position.set(3, 5, 6);
+      scene.add(sun);
 
       // One curved blade, hinged at its origin and reaching along +x.
       const outline = new THREE.Shape();
@@ -73,8 +78,12 @@ export function ApertureModel() {
       const make = () => ({ position: new THREE.Vector3(), rotation: new THREE.Quaternion() });
       const poseA = make();
       const poseB = make();
-      const menuA = make();
-      const menuB = make();
+      const menuPose = make();
+      // The menu shape is eased twice, so it starts and stops softly even when the target
+      // changes halfway through a move.
+      const menuBlades = blades.map(() => ({ lead: { ...make(), letter: 0 }, shown: { ...make(), letter: 0 } }));
+      let menuPlace = { lead: mixPlacement(menuModel.to, menuModel.to, 0), shown: mixPlacement(menuModel.to, menuModel.to, 0) };
+      let menuShown = false;
 
       function pose(stop: Stop, open: number, i: number, time: number, out: ReturnType<typeof make>) {
         const t = i / BLADES;
@@ -137,6 +146,18 @@ export function ApertureModel() {
           const sceneStops = getStops(section.dataset.scene as SceneName, narrow);
           const box = section.getBoundingClientRect();
           const top = box.top + window.scrollY;
+          // The logo fills the space the footer leaves for it, so it never covers the text.
+          const slot = section.querySelector<HTMLElement>("[data-logo-slot]");
+          if (slot) {
+            const viewHeight = canvas.clientHeight || height;
+            const stretch = viewHeight / height;
+            for (const stop of sceneStops) {
+              if (stop.form !== "logo") continue;
+              stop.y = (slot.offsetTop + slot.offsetHeight / 2) / viewHeight;
+              const fit = slot.offsetHeight / (LOGO_HEIGHT * stretch * Math.min(width, height));
+              stop.size = Math.max(0.01, Math.min(stop.size, fit));
+            }
+          }
           return sceneStops.map((stop, i) => ({
             at: top + Math.max(1, box.height - height) * (stop.at ?? i / (sceneStops.length - 1)),
             stop,
@@ -157,7 +178,11 @@ export function ApertureModel() {
       let wheel = 0;
 
       const frame = (time: number) => {
-        wheel = (wheel + Math.min(0.1, time - last) * 1.5) % (Math.PI * 2);
+        const step = Math.min(0.1, time - last);
+        wheel += step * 1.5;
+        // A half-formed "o" would jump if the angle restarted, so wait until it is whole or gone.
+        const wheelLetter = blades[WHEEL[0]].blade.morphTargetInfluences![0];
+        if (wheel > Math.PI * 2 && (wheelLetter < 0.001 || wheelLetter > 0.999)) wheel %= Math.PI * 2;
         last = time;
         if (document.hidden || stops.length < 2) return;
         const y = window.scrollY;
@@ -168,7 +193,14 @@ export function ApertureModel() {
         const t = easeStop(Math.min(1, Math.max(0, (y - a.at) / (b.at - a.at))));
         const menu = menuModel.amount;
         const scrolled = mixPlacement(a.stop, b.stop, t);
-        const place = menu ? mixPlacement(scrolled, mixPlacement(menuModel.from, menuModel.to, menuModel.shift), menu) : scrolled;
+        const settle = !menuShown;
+        menuShown = menu > 0;
+        if (menu) {
+          const ease = settle ? 1 : 1 - Math.exp(-MENU_PACE.place * step);
+          const lead = mixPlacement(menuPlace.lead, menuModel.to, ease);
+          menuPlace = { lead, shown: mixPlacement(menuPlace.shown, lead, ease) };
+        }
+        const place = menu ? mixPlacement(scrolled, menuPlace.shown, menu) : scrolled;
         // Lift the model above the open menu, then drop it back behind the page content.
         canvas.style.zIndex = menu ? "45" : "";
 
@@ -192,14 +224,19 @@ export function ApertureModel() {
 
           let letter = b.stop.form === "logo" ? (a.stop.form === "logo" ? 1 : lag) : 0;
           if (menu) {
-            const { from, to, shift } = menuModel;
-            const late = easeStop(Math.min(1, Math.max(0, shift * 1.5 - (i / BLADES) * 0.5)));
-            pose(from, from.open, i, time, menuA);
-            pose(to, to.open, i, time, menuB);
-            blade.position.lerp(menuA.position.lerp(menuB.position, late), menu);
-            blade.quaternion.slerp(menuA.rotation.slerp(menuB.rotation, late), menu);
-            const menuLetter = (from.form === "logo" ? 1 - late : 0) + (to.form === "logo" ? late : 0);
-            letter += (menuLetter - letter) * menu;
+            const { lead, shown } = menuBlades[i];
+            const pace = MENU_PACE.firstBlade + (MENU_PACE.lastBlade - MENU_PACE.firstBlade) * (i / (BLADES - 1));
+            const ease = settle ? 1 : 1 - Math.exp(-pace * step);
+            pose(menuModel.to, menuModel.to.open, i, time, menuPose);
+            lead.position.lerp(menuPose.position, ease);
+            lead.rotation.slerp(menuPose.rotation, ease);
+            lead.letter += ((menuModel.to.form === "logo" ? 1 : 0) - lead.letter) * ease;
+            shown.position.lerp(lead.position, ease);
+            shown.rotation.slerp(lead.rotation, ease);
+            shown.letter += (lead.letter - shown.letter) * ease;
+            blade.position.lerp(shown.position, menu);
+            blade.quaternion.slerp(shown.rotation, menu);
+            letter += (shown.letter - letter) * menu;
           }
           blade.morphTargetInfluences![0] = letter;
           if (letter > 0 && letter < 1) {
@@ -216,12 +253,22 @@ export function ApertureModel() {
         renderer.render(scene, camera);
       };
 
+      // Compile in the background; drawing straight away would stop the page until it is done.
+      await renderer.compileAsync(scene, camera);
+      if (disposed) {
+        renderer.dispose();
+        return;
+      }
+
       measure();
       const observer = new ResizeObserver(measure);
       observer.observe(document.body);
+      const logoSlot = document.querySelector("[data-logo-slot]");
+      if (logoSlot) observer.observe(logoSlot);
       window.addEventListener("resize", measure);
       window.addEventListener("pointermove", onPointer, { passive: true });
       gsap.ticker.add(frame);
+      modelReady.done();
 
       cleanup = () => {
         gsap.ticker.remove(frame);
@@ -233,13 +280,15 @@ export function ApertureModel() {
           metal.dispose();
         }
         environment.dispose();
-        pmrem.dispose();
         renderer.dispose();
       };
     }
 
     // The page works without the model, for example when WebGL is switched off.
-    build(canvas).catch((error) => console.warn("3D model unavailable:", error));
+    build(canvas).catch((error) => {
+      console.warn("3D model unavailable:", error);
+      modelReady.done();
+    });
 
     return () => {
       disposed = true;

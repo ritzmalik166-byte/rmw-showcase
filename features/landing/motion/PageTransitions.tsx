@@ -3,6 +3,7 @@
 import { gsap } from "gsap";
 import { useEffect } from "react";
 import { navigation } from "../data/landing";
+import { modelReady, pageReady } from "./loading";
 import { curtain } from "./masks";
 import { jumpTo, scroll } from "./scroll";
 
@@ -42,11 +43,13 @@ async function start() {
         name: "loader",
         once: async () => {
           const text = layer.querySelector("span")!;
-          // Count per frame, not by the clock, so numbers never skip while the 3D model loads.
+          let drawn = false;
+          void modelReady.promise.then(() => (drawn = true));
+          // Count per frame so numbers never skip, and hold at 90 until the 3D model is ready.
           await new Promise<void>((done) => {
             let count = 0;
             const step = () => {
-              count = Math.min(100, count + 0.5 + Math.sin((count / 100) * Math.PI) * 1.6);
+              count = Math.min(drawn ? 100 : 90, count + 1 + Math.sin((count / 100) * Math.PI) * 2.4);
               text.textContent = String(Math.floor(count)).padStart(3, "0");
               if (count < 100) return;
               gsap.ticker.remove(step);
@@ -55,7 +58,8 @@ async function start() {
             gsap.ticker.add(step);
           });
           layer.classList.remove("curtain-loading");
-          await move(1, 1.2);
+          await move(1, 1);
+          pageReady.done();
         },
       },
       {
